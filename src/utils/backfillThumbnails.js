@@ -1,12 +1,6 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-import dns from "dns";
-// Some networks (mobile hotspots in particular) run DNS resolvers that mishandle SRV
-// record queries, which mongodb+srv:// connection strings require. Point Node at a
-// resolver that supports them properly before connecting.
-dns.setServers(["8.8.8.8", "1.1.1.1"]);
-
 import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import Content from "../models/Content.js";
