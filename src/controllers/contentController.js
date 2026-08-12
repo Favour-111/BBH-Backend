@@ -3,11 +3,20 @@ import { ApiError } from "../utils/ApiError.js";
 import { catchAsync } from "../utils/catchAsync.js";
 import { logActivity } from "../utils/logActivity.js";
 import { fetchOEmbed } from "../utils/oembed.js";
+import { mirrorImageToLocal } from "../utils/mediaMirror.js";
 
 export const resolveContentPreview = catchAsync(async (req, res) => {
   const { url, platform } = req.query;
   try {
     const preview = await fetchOEmbed(url, platform);
+    if (preview.thumbnail) {
+      try {
+        preview.thumbnail = await mirrorImageToLocal(preview.thumbnail);
+      } catch {
+        // Mirroring failed (network hiccup, etc.) — fall back to the platform's URL.
+        // It'll work immediately but may expire later; better than blocking the fetch.
+      }
+    }
     res.json({ success: true, ...preview });
   } catch (err) {
     throw new ApiError(400, err.message);
